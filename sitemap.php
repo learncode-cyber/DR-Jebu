@@ -15,7 +15,7 @@ try {
         '/treatments' => 'treatments', '/procedures' => 'procedures',
     ];
     $listCounts['/videos'] = 'videos';
-    foreach (['/', '/about', '/specialties', '/services', '/conditions', '/treatments', '/procedures', '/blog', '/testimonials', '/faqs', '/videos', '/appointment', '/contact', '/privacy-policy', '/terms', '/gynecologist-khulna'] as $p) {
+    foreach (['/', '/about', '/specialties', '/services', '/conditions', '/treatments', '/procedures', '/blog', '/testimonials', '/faqs', '/videos', '/appointment', '/contact', '/privacy-policy', '/data-deletion', '/terms', '/gynecologist-khulna', '/due-date-calculator', '/bmi-calculator'] as $p) {
         if (isset($listCounts[$p]) && (int) q_val('SELECT COUNT(*) FROM ' . entity($listCounts[$p])['table'] . ' WHERE is_active = 1') === 0) {
             continue; // empty category page: noindex on the site, not submitted
         }

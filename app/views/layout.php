@@ -13,7 +13,7 @@ function nav_items(): array {
         ['/services', 'সেবা', null],
         [null, 'রোগ ও চিকিৎসা', [['/conditions', 'রোগসমূহ', 'স্ত্রী রোগের সাধারণ সমস্যা ও লক্ষণ'], ['/treatments', 'চিকিৎসা', 'ওষুধ ও পরিকল্পিত চিকিৎসা পদ্ধতি'], ['/procedures', 'প্রসিডিওর', 'ল্যাপারোস্কোপি ও অস্ত্রোপচার']]],
         ['/blog', 'ব্লগ', null],
-        [null, 'আরও', array_merge([['/testimonials', 'রোগীর অভিজ্ঞতা', 'রোগীদের মতামত ও অভিজ্ঞতা'], ['/faqs', 'সচরাচর প্রশ্ন', 'সাধারণ প্রশ্নের উত্তর']], gallery_has_items() ? [['/gallery', 'গ্যালারি', 'চেম্বার ও কার্যক্রমের ছবি']] : [], [['/videos', 'ভিডিও', 'স্বাস্থ্য বিষয়ক ভিডিও'], ['/contact', 'যোগাযোগ', 'ফোন, ঠিকানা ও চেম্বার']], array_map(static fn($p) => ['/page/' . $p['slug'], $p['title'], (string) $p['short_desc']], menu_pages()))],
+        [null, 'আরও', array_merge([['/testimonials', 'রোগীর অভিজ্ঞতা', 'রোগীদের মতামত ও অভিজ্ঞতা'], ['/faqs', 'সচরাচর প্রশ্ন', 'সাধারণ প্রশ্নের উত্তর']], gallery_has_items() ? [['/gallery', 'গ্যালারি', 'চেম্বার ও কার্যক্রমের ছবি']] : [], [['/videos', 'ভিডিও', 'স্বাস্থ্য বিষয়ক ভিডিও'], ['/contact', 'যোগাযোগ', 'ফোন, ঠিকানা ও চেম্বার'], ['/due-date-calculator', 'প্রসবের তারিখ ক্যালকুলেটর', 'শেষ মাসিক দিয়ে EDD ও সপ্তাহ হিসাব'], ['/bmi-calculator', 'BMI ক্যালকুলেটর', 'ওজন ও উচ্চতা দিয়ে BMI হিসাব']], array_map(static fn($p) => ['/page/' . $p['slug'], $p['title'], (string) $p['short_desc']], menu_pages()))],
     ];
 }
 
@@ -51,7 +51,7 @@ function mega_thumb(string $href, string $label): string {
 function mega_blurb(string $label): string {
     return match ($label) {
         'রোগ ও চিকিৎসা' => 'স্ত্রীরোগের সাধারণ সমস্যা, চিকিৎসা পদ্ধতি ও অস্ত্রোপচার, এক জায়গায়।',
-        'আরও' => 'রোগীর মতামত, সচরাচর প্রশ্ন, ভিডিও, ছবি ও যোগাযোগের তথ্য।',
+        'আরও' => 'রোগীর মতামত, সচরাচর প্রশ্ন, ভিডিও, ছবি, স্বাস্থ্য ক্যালকুলেটর ও যোগাযোগের তথ্য।',
         default => 'বিস্তারিত তথ্য ও সেবা।',
     };
 }
@@ -235,14 +235,29 @@ function page_end(array $m = []): void {
     $addr = trim(setting('chamber_address'));
     ?>
 </main>
+<?php
+/** Small inline SVG for the footer social links. Decorative only: the text label stays next to it. */
+if (!function_exists('footer_social_icon')) {
+function footer_social_icon(string $label): string {
+    $paths = [
+        'Facebook' => '<path d="M13.5 21v-7h2.4l.4-3h-2.8V9.2c0-.9.3-1.5 1.5-1.5h1.4V5.1c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8V11H8.5v3h2.5v7z"/>',
+        'YouTube' => '<rect x="2.5" y="6" width="19" height="13" rx="3.5"/><path d="M10 9.5v6l5-3z" fill="#4a0f2b"/>',
+        'Instagram' => '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2"/>',
+    ];
+    $p = $paths[$label] ?? '';
+    return $p === '' ? '' : '<svg class="f-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="currentColor">' . $p . '</svg>';
+}
+}
+?>
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="f-brand">
+      <img class="f-mark" src="/assets/img/doctor-portrait.jpg" alt="" width="56" height="56" loading="lazy" decoding="async">
       <p class="f-name display"><?= h(tr(setting('doctor_title_bn') . ' ' . setting('doctor_name_bn'), setting('doctor_title_en') . ' ' . setting('doctor_name_en'))) ?></p>
       <p class="f-sub"><?= h(setting('doctor_name_en')) ?> · <?= h(setting('degrees_line')) ?></p>
       <p class="f-sub"><?= h(s_tr('workplace')) ?></p>
 <?php if ($social): ?>
-      <p class="f-social"><?php foreach ($social as $label => $u): ?><a href="<?= h($u) ?>" rel="noopener" target="_blank"><?= h($label) ?></a> <?php endforeach; ?></p>
+      <p class="f-social"><?php foreach ($social as $label => $u): ?><a href="<?= h($u) ?>" rel="noopener" target="_blank"><?= footer_social_icon($label) ?><span><?= h($label) ?></span></a> <?php endforeach; ?></p>
 <?php endif; ?>
     </div>
     <div>
@@ -273,7 +288,7 @@ function page_end(array $m = []): void {
 <?php if ($addr !== ''): ?><li class="plain"><?= nl2br(h($addr), false) ?></li><?php endif; ?>
         <li class="plain"><?= h(s_tr('chamber_hours')) ?></li>
 <?php endif; ?>
-        <li><a href="/appointment"><?= h(ui('অ্যাপয়েন্টমেন্ট ফর্ম')) ?></a></li><li><a href="/contact"><?= h(ui('যোগাযোগ পেজ')) ?></a></li>
+        <li><a href="/appointment"><?= h(ui('অ্যাপয়েন্টমেন্ট ফর্ম')) ?></a></li><li><a href="/contact"><?= h(ui('যোগাযোগ পেজ')) ?></a></li><li><a href="/gynecologist-khulna"><?= h(tr('খুলনায় গাইনি ডাক্তার', 'Gynecologist in Khulna')) ?></a></li><li><a href="/due-date-calculator"><?= h(tr('প্রসবের তারিখ ক্যালকুলেটর', 'Due date calculator')) ?></a></li><li><a href="/bmi-calculator"><?= h(tr('BMI ক্যালকুলেটর', 'BMI calculator')) ?></a></li>
       </ul>
     </div>
   </div>
@@ -281,7 +296,7 @@ function page_end(array $m = []): void {
     <p class="disclaimer"><?= h(s_tr('footer_disclaimer')) ?></p>
     <p class="legal">
       <?= h(tr('এটি ' . setting('doctor_name_bn') . '-এর অফিশিয়াল ওয়েবসাইট। চেম্বারের সময়, ফোন ও ঠিকানার সর্বশেষ তথ্য এই সাইটেই পাওয়া যাবে।', 'This is the official website of ' . setting('doctor_name_en') . '. The latest chamber hours, phone and address are always published on this site.')) ?> · © <?= date('Y') ?> <?= h(tr(setting('doctor_name_bn'), setting('doctor_name_en'))) ?> ·
-      <a href="/privacy-policy"><?= h(ui('গোপনীয়তা নীতি')) ?></a> · <a href="/terms"><?= h(ui('শর্তাবলি')) ?></a> · <a href="/feed.xml">RSS</a>
+      <a href="/privacy-policy"><?= h(ui('গোপনীয়তা নীতি')) ?></a> · <a href="/terms"><?= h(ui('শর্তাবলি')) ?></a> · <a href="/data-deletion"><?= h(tr('ডেটা মুছার নির্দেশনা', 'Data deletion')) ?></a> · <a href="/feed.xml">RSS</a>
     </p>
     <p class="agency-credit">Designed &amp; Developed by <a href="https://arvanceagency.com" rel="noopener" target="_blank">AR Vance Agency</a> <span class="ac-sep" aria-hidden="true">·</span> A Digital &amp; Technology Company by <a href="https://arqudrix.com" rel="noopener" target="_blank">AR Qudrix</a></p>
   </div>

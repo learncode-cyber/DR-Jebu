@@ -110,6 +110,22 @@ function lead_form_page(string $kind): void {
       <form method="post" action="<?= h($path) ?>" data-lead>
 <?php lead_form_fields($kind, $old, $services); ?>
       </form>
+<?php if ($kind === 'appointment'): ?>
+<?php
+  // Messages for offline booking. {phone} and {count} are filled in by assets/js/offline-appt.js.
+  $offMsgs = [
+    'saved' => tr('ধন্যবাদ! আপনার অ্যাপয়েন্টমেন্ট অনুরোধ এই ফোনে নিরাপদে জমা হয়েছে। ইন্টারনেট ফিরলেই আমরা স্বয়ংক্রিয়ভাবে পাঠিয়ে দেব। সময় দ্রুত নিশ্চিত করতে এখনই কল করুন: {phone}', 'Thank you! Your appointment request is safely saved on this phone. It will be sent automatically as soon as the internet is back. To confirm your time quickly, call: {phone}'),
+    'sent' => tr('আপনার অ্যাপয়েন্টমেন্ট অনুরোধ আমরা পেয়েছি। ডা. জেবুন্নেসা জেবু-এর সহকারী শীঘ্রই কল বা WhatsApp করে আপনার সময় নিশ্চিত করবেন। তাড়াতাড়ি নিশ্চিত হতে চাইলে কল করুন: {phone}', 'We have received your appointment request. Our assistant will call or WhatsApp you shortly to confirm your time. To confirm sooner, call: {phone}'),
+    'synced_later' => tr('আপনার জমা থাকা অনুরোধটি এখন আমাদের কাছে পৌঁছেছে। সময় নিশ্চিত করতে কল করুন: {phone}', 'Your saved request has now reached us. To confirm your time, call: {phone}'),
+    'expired' => tr('দুঃখিত, আপনার অনুরোধটি এখনো পাঠানো যায়নি। অনুগ্রহ করে সরাসরি কল করুন: {phone}, আমরা সময় ঠিক করে দেব।', 'Sorry, your request could not be sent yet. Please call us directly: {phone}, and we will arrange a time.'),
+    'rejected' => tr('আপনার অনুরোধের কিছু তথ্য যাচাই করা যায়নি। অনুগ্রহ করে সরাসরি কল করুন: {phone}', 'Some details in your request could not be checked. Please call us directly: {phone}'),
+    'pending' => tr('আপনার {count}টি অনুরোধ এখনো এই ফোনে জমা আছে, নেট ফিরলে স্বয়ংক্রিয়ভাবে পাঠানো হবে। জরুরি হলে কল করুন: {phone}', '{count} of your requests are still saved on this phone and will be sent when the internet is back. If urgent, call: {phone}'),
+  ];
+?>
+<div id="offline-status" class="alert" role="status" aria-live="polite" hidden data-phone="<?= h(setting('phone_display')) ?>" data-tel="<?= h(tel_link()) ?>" data-msgs="<?= h(json_encode($offMsgs, JSON_UNESCAPED_UNICODE)) ?>"></div>
+<script src="<?= h(asset('assets/js/offline-outbox.js')) ?>" defer></script>
+<script src="<?= h(asset('assets/js/offline-appt.js')) ?>" defer></script>
+<?php endif; ?>
 <?php endif; ?>
     </div>
     <div class="reveal">

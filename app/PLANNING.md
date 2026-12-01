@@ -87,3 +87,42 @@ Everything marked LIVE-PENDING is not verified. No mock test, UI-only feature or
 
 ## Facebook configuration center (v131)
 - Settings, validators, publishing, AI reply, setup guide pages added. Live Meta checks remain LIVE-PENDING until owner credentials are provided.
+
+## Tools / QR Studio (v134)
+- P1 done: link types, styles, logo, PNG/JPG/SVG/PDF, contrast check, scan-tested.
+- Next: P2 image-background QR and saved library; P3 dynamic QR (/q/... redirect, scan counts, no IP stored); P4 card and poster designer (Bangla PDF text needs an embedded font); P5 doctor's tools (appointment, WhatsApp, Google Review, Facebook Page QR; EDD and BMI calculators with disclaimer; no diagnosis or dosing; no health input stored); P6 website and SEO tools (admin only).
+
+
+## Tools / QR Studio (v135)
+- P2 done: picture QR (colour from an image, light and dark limits), saved library, private picture store.
+- Next: P3 dynamic QR (/q/... redirect, scan counts, no IP stored); P4 card and poster designer; P5 doctor's tools; P6 website and SEO tools.
+
+## Tools / QR Studio (v136)
+- P3 done: dynamic QR (/q/TOKEN short links, scan counts, target change without reprint, no IP stored).
+- Next: P4 card and poster designer; P5 doctor's tools; P6 website and SEO tools.
+
+## Tools / Card designer (v137)
+- P4 first version done: posters, square and story cards, business card; PNG, PDF, SVG; Bangla shaped with rsvg-convert.
+- Next: P5 doctor's tools; P6 website and SEO tools. Card library and more layouts later.
+
+## Tools / Doctor's tools (v138)
+- P5 step 1 done: appointment, WhatsApp, Facebook Page and Google review QR presets (PDF/PNG downloads).
+- Next (waiting for owner decision): EDD and BMI calculators with disclaimer; then P6 SEO tools.
+
+## Tools / Health calculators (v139)
+- P5 step 2 done: /due-date-calculator and /bmi-calculator, public, no storage, disclaimers.
+- Next: owner to confirm menu/sitemap links; then P6 SEO tools.
+
+## Tools / SEO (v140)
+- P6 first version done: live site checker (titles, descriptions, H1, canonical, alt text, broken internal links, load time).
+- Remaining (later, on approval): scheduled runs, saved history, Search Console data, sitemap submission from the admin.
+- All planned phases P1–P6 now have a first version. Open items are listed in the notes above and need owner action (live tests, Meta app review, phone scans).
+
+## Offline appointment (v142)
+- Done: offline booking with a 3-day outbox, sync on reconnect, approved messages with the clinic number, server idempotency.
+- Next: real-phone tests (Android Chrome, iPhone Safari); optional admin badge for offline bookings.
+
+## Follow-up items (v143)
+- Done: calculator links and English text, card library, weekly site-check cron with history and CSV, offline badge in admin, daily scan chart for dynamic QR.
+- Next (needs owner decision): email or WhatsApp alert when the weekly check finds critical issues.
+- Done (v144): critical weekly site-check alerts via Telegram, admin monitor and email.

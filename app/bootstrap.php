@@ -87,7 +87,9 @@ if (PHP_SAPI !== 'cli' && in_array($__langReq, ['en', 'bn'], true)) {
     $__rest = $_GET;
     unset($__rest['lang'], $__rest['__l']);
     $__qs = http_build_query($__rest);
-    header('Location: ' . lang_base_path() . ($__qs !== '' ? '?' . $__qs : ''), true, 302);
+    // Old /en/ links are permanent moves (301); the visitor's ?lang= switch stays a temporary redirect (302).
+    $__legacy = !isset($_GET['lang']) && isset($_GET['__l']);
+    header('Location: ' . lang_base_path() . ($__qs !== '' ? '?' . $__qs : ''), true, $__legacy ? 301 : 302);
     exit;
 }
 

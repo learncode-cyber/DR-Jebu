@@ -43,7 +43,7 @@ function lead_create(array $in, string $kind = 'appointment'): array {
     if ($ip !== '') {
         $since = date('Y-m-d H:i:s', time() - 600);
         if ((int) q_val('SELECT COUNT(*) FROM leads WHERE ip = ? AND created_at >= ?', [$ip, $since]) >= 5) {
-            return ['ok' => false, 'error' => tr('অল্প সময়ে অনেকগুলো অনুরোধ এসেছে। কিছুক্ষণ পর আবার চেষ্টা করুন বা সরাসরি ফোন করুন।', 'Too many requests in a short time. Please try again later or call us directly.')];
+            return ['ok' => false, 'code' => 'flood', 'error' => tr('অল্প সময়ে অনেকগুলো অনুরোধ এসেছে। কিছুক্ষণ পর আবার চেষ্টা করুন বা সরাসরি ফোন করুন।', 'Too many requests in a short time. Please try again later or call us directly.')];
         }
     }
 

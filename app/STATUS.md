@@ -255,3 +255,148 @@ Run: /home/claude/jebu_medical/gemini_tests (see README.md). Some suites need sw
 - Tests: t24 (21 checks) added; full suite t1–t24 passes in sandbox.
 - NOT TESTED LIVE (BLOCKED until owner gives Meta app and Page credentials): OAuth connect, live permission check (/me/permissions), webhook subscribe check (subscribed_apps), live diagnostics, Messenger live test, comment reply live test, Insights sync. Labelled LIVE-PENDING; not PASS.
 - Not implemented: Analytics and AI Automation as separate dashboards (AI reply config exists; analytics still NOT IMPLEMENTED).
+
+## v132 — Data deletion page, privacy policy, internal links (2026-11-22)
+- New /data-deletion page (BN/EN): what data is held (Page comments, Messenger, forms), how to request (phone and contact page only), what is deleted and the 30-day target, legal-record exception, how to remove app access in Facebook.
+- /privacy-policy rewritten: Facebook Page and Messenger data section; Pixel and CAPI stated as OFF; link to deletion page; no advertiser-sharing claim.
+- Footer legal line links /data-deletion; footer links /gynecologist-khulna (was an orphan); sitemap lists /data-deletion.
+- Legacy /en/... URLs now 301 (were 302); ?lang= switch stays 302 (cookie based, by design).
+- Internal link crawl (local, DB seeded from schema): 2999 URLs in BN and EN (cookie) mode, 0 broken internal links, 0 orphans.
+- Tests: t1-t24 all pass (gem_tables() needed on a fresh DB).
+- OWNER TO CONFIRM: 30-day deletion target; that FB data is used only for Page replies; the deletion contact is phone and contact page only (no email added).
+- LIVE-PENDING: Meta will re-check the URLs after submission; the pages must be opened from a public browser (not logged in).
+
+## v133 — Footer logo and social icons (2026-11-22)
+- Footer now shows the doctor's portrait above the name (same image as the header logo).
+- Facebook, YouTube and Instagram links have a small inline SVG icon; the text label stays.
+- CSS added only for the new classes (.f-mark, .f-ico, .f-social a). No existing rule changed.
+- Checked locally at 390px and 1280px: no horizontal overflow. Test social URLs were set in the local DB only and are not shipped.
+
+## v134 — QR Studio, phase P1 (2026-11-24)
+- New admin section "টুলস" → "QR স্টুডিও" (admin page tools-qr, image endpoint tools-qr-image; permission: content).
+- Link types: any https link (www and bare domain accepted, http refused), ওয়েবসাইটের পেজ (from the existing link list), WhatsApp (wa.me with message), phone (tel:+880…), plain text (≤500).
+- Design: module colour, background, corner colour, optional gradient (diagonal or vertical), module shape (square, rounded, dot), corner shape (square, rounded, circle), error correction (auto/L/M/Q/H), logo in centre (PNG/JPG/WEBP ≤2 MB, re-encoded to PNG, private storage, logo size 12–22%).
+- Every design is checked for contrast (≥4:1) before rendering.
+- Formats: PNG, JPG, SVG, PDF (single page, image embedded as JPEG, no text yet).
+- Encoding: chillerlan/php-qrcode 6.0.1 + settings container 3.2.1 (MIT / Apache-2.0), vendored under app/lib/qr; no Composer needed.
+- Tests: t25 (42 checks) passes; full suite t1–t25 passes. Scan check: 13/13 PNG designs and 4/4 formats (PNG, JPG, SVG rendered by rsvg, PDF rendered by pdftoppm) decode to the exact payload (zxing-cpp). Tools: gemini_tests/qr_scan_gen_cases.php and qr_scan_check.py.
+- NOT DONE YET (later phases): image-background QR (P2), saved library (P2), dynamic QR with scan counts (P3), card/poster designer with Bangla text in PDF (P4), doctor's tools (P5), SEO tools (P6).
+- LIVE-PENDING: owner should scan printed or on-screen samples with a real phone (Android and iPhone camera) before printing.
+
+
+## v135 — QR Studio, phase P2 (2026-11-24)
+- Picture QR: any uploaded image (PNG/JPG/WEBP ≤2 MB, re-encoded to PNG, max 1200 px) is used as the colour source for the modules. Light modules become pale tiles (luminance ≥0.86), dark modules stay dark (luminance ≤0.12), and the hue is kept. Mix slider 0–100%.
+- Picture mode turns the gradient off. The logo and the picture cannot be used together in the same design (picture takes the module colours; the logo stays in the centre).
+- Saved library "সংরক্ষিত QR" (tools-qr-library): save a design with a title, reopen it, download PNG or PDF, delete. Only whitelisted design keys are stored. Table qr_items is created in code.
+- Private picture and logo store: app/storage/qr (Require all denied). Uploaded files are not yet removed when a library item is deleted (planned cleanup).
+- Tests: t25 (42) and t26 (23) pass; full suite passes with zero failures.
+- NOT DONE YET: dynamic QR with scan counts (P3), card/poster designer (P4), doctor's tools (P5), SEO tools (P6).
+- LIVE-PENDING: scan a picture QR with a real phone (Android and iPhone) before printing.
+
+## v136 — QR Studio, phase P3 (2026-11-24)
+- Dynamic QR: the printed code holds a short link https://drjebunnesa.online/q/TOKEN (12 letters/digits). The site counts each GET scan, then redirects (302) to the current target. The owner can change the target later; the printed code stays the same.
+- Privacy: no IP address, user agent, referrer or cookie is stored. Only the total count and the time of the last scan. HEAD requests and switched-off codes are not counted.
+- Responses are sent with no-store caching and noindex, so every scan reaches the server and the short links stay out of search.
+- Admin: "ডায়নামিক QR" (tools-qr-dynamic) under টুলস: create, rename or re-target, switch on/off, delete, QR download (uses the QR studio).
+- Table qr_dynamic is created in code. Rewrite rule 4b in .htaccess: /q/TOKEN → q.php?t=TOKEN.
+- Tests: t27 (25 checks) passes; full suite passes with zero failures. q.php checked over local HTTP (302, headers, HEAD not counted, POST 405).
+- LIVE-PENDING: the .htaccess rule could not be tested under Apache in this sandbox. After upload, open one created /q/ link and confirm it redirects and the count goes up in the admin.
+- Limit: bots that send GET requests are counted too. Scan counts are a total, not unique people.
+- NOT DONE YET: card/poster designer (P4), doctor's tools (P5), SEO tools (P6).
+
+## v137 — Card and poster designer, phase P4 (first version, 2026-11-24)
+- Admin: টুলস → "কার্ড ও পোস্টার" (tools-card). Sizes: A4 poster, 1080×1080 square, 1080×1920 story, business card 3.5×2 in. Two layouts: মাঝে সাজানো (centred) and উপরে রঙের ব্যান্ড (colour band at top).
+- Fields: headline (≤90), sub-heading (≤120), up to 4 body lines (≤140 each), contact line (≤160), optional QR (https or www.domain.com, uses the QR studio), background, text and accent colours (six-digit hex).
+- Downloads: PNG (zoom 2–4), PDF (fonts embedded), SVG. Text shrinks automatically when it would overflow, and the page says so.
+- Bangla shaping: rendered by rsvg-convert with the project's Tiro Bangla font (conjuncts and vowel signs checked visually). The PDF text layer keeps the Bangla text.
+- REQUIRES rsvg-convert on the server. Without it the page shows a notice and offers SVG only. Owner must check on the live host (ask hosting support, or the page will show the notice).
+- Temp files are removed after each render. Font cache in app/storage/cards is regenerated automatically and is not shipped.
+- Tests: t28 (31 checks) passes; full suite passes with zero failures.
+- LIVE-PENDING: check the PNG/PDF buttons on the live host; check the Bangla text with a real Bangla font on your PC for the SVG download (browsers without Tiro Bangla use a fallback font).
+- NOT DONE YET: saving card designs to a library, more layouts, photo backgrounds; doctor's tools (P5); SEO tools (P6).
+
+## v138 — Doctor's tools, step 1 of P5 (2026-11-24)
+- Admin: টুলস → "ডাক্তারের QR" (tools-doctor). Four ready QR codes: অ্যাপয়েন্টমেন্ট পেজ (/appointment), WhatsApp বার্তা (clinic number with a prepared message), Facebook পেজ (facebook_url setting), Google রিভিউ.
+- Google রিভিউ link is saved from the same page (https only, setting key google_review_url). Until it is saved the card asks for it.
+- Each card: preview, PDF (1200 px) and PNG (1200 px) downloads, and "স্টুডিওতে খুলুন" to change colours or logo.
+- No health data is entered or stored. Only links and contact details.
+- Tests: t29 (20 checks) passes; full suite passes with zero failures.
+- LIVE-PENDING: scan each printed sample with a real phone (WhatsApp opens with the message; Google review opens the review page).
+- NOT DONE YET: EDD and BMI calculators (need owner decision on disclaimers and whether visitors see the results); SEO tools (P6).
+
+## v139 — Health calculators, step 2 of P5 (2026-11-24)
+- Public pages: /due-date-calculator (প্রসবের আনুমানিক তারিখ: Naegele rule, gestational weeks, trimester) and /bmi-calculator (BMI with WHO and Asia-Pacific bands).
+- Each page shows a disclaimer: approximate only, not diagnosis or treatment, the doctor's date is more reliable after ultrasound, seek care for problems. No input is stored: pages use GET parameters and write nothing to the database.
+- Input limits: due date not in the future, not older than 300 days; weight 20–300 kg; height 100–250 cm.
+- Tests: t30 (20 checks) passes; full suite passes with zero failures. Both pages loaded over local HTTP (200, results correct).
+- NOT ADDED YET (owner decision): links in the site menu and sitemap entries (menu change touches the design; sitemap can be added on approval). English versions of the pages not done.
+- NOT DONE YET: SEO tools (P6).
+
+## v140 — Website and SEO tools, phase P6 (first version, 2026-11-24)
+- Admin: SEO group → "সাইট চেক (লাইভ)" (tools-site-check, permission: content). Reads /sitemap.xml, then checks the public pages in batches of 12 the way a search engine reads them: status, title length, meta description length, H1 count, canonical, images without alt, slow load (over 2.5 s), and broken internal links (up to 80 links per batch).
+- Read-only: nothing changed and nothing stored. Results are shown on the page only.
+- Relative links resolve against the folder of the current page; fragments are ignored; other sites, mail, phone and cdn links are skipped.
+- Tests: t31 (23 checks) passes; full suite passes with zero failures. Also run against real pages through the local router: all listing pages return 200 with correct titles, descriptions and H1.
+- Existing tools kept as they are: SEO health (seo), content checker (seo-content), keyword planner (seo-keywords).
+- LIVE-PENDING: run the checker on the live site once; it depends on the server being able to reach its own sitemap over HTTPS. If it shows "সাইটম্যাপ পড়া যায়নি", check that /sitemap.xml opens in a browser.
+- NOT DONE YET: scheduled runs, saving results, Google Search Console data, sitemap submission from the admin.
+
+## v141 — Final verification and production release (2026-11-24)
+Checked in the build sandbox (not on the live server):
+- Lint: every PHP file in public_html and gemini_tests passes php -l.
+- Test suite: t1–t31 pass with zero failures (includes QR studio, picture QR, dynamic QR, card designer, doctor's tools, calculators, live site checker).
+- Smoke test through the local router, logged in: all public pages return 200 with no PHP errors (home, about, appointment, contact, services, blog, faqs, privacy, terms, data deletion, calculators with and without input, sitemap.xml, robots.txt); /en/ pages return 301; unknown /q/ token returns 404.
+- Admin pages return 200 with no PHP errors: QR studio, saved QR, dynamic QR, card designer, doctor's QR, live site check, SEO pages.
+- Admin form with CSRF: a dynamic QR created through the real form, scanned twice (2 counted, HEAD not counted), then removed.
+- Binary endpoints: QR PNG and PDF, card PNG (1080×1080) and PDF; unauthenticated image request redirects to login; card with no headline returns 422.
+- Security review of new admin pages: permission check on every page; CSRF on every POST form; output escaped; no secrets in new files.
+- Browser check (390 px and 1280 px): no horizontal overflow on any checked public page. The only console errors are external Google Fonts requests blocked by the sandbox.
+- Design: site.css and layout.php changed only by additions since v132 (footer logo and icons; calculator component classes added at the end of site.css). No existing rule was changed.
+- Packaging: app/config.php, .env files, secure/ folder, font cache, test images and sandbox files are excluded.
+
+Not verifiable in the sandbox (must be checked on the live site):
+- Apache .htaccess rules, including the /q/ short-link rewrite (rule 4b) and the /en/ redirect.
+- Admin appearance (the admin styling loads from a CDN the sandbox cannot reach).
+- rsvg-convert availability on the live host (needed for PNG and PDF cards).
+- Printed QR codes scanned with real Android and iPhone cameras.
+- Live site checker run, and the Meta app-review pages.
+
+## v142 — Offline appointment booking (2026-11-26)
+- Patients can book with no internet. The request is saved on the phone (IndexedDB) and sent when the connection returns (online event, page open, Background Sync where supported).
+- Shown to the patient: the approved messages (saved offline / received / synced later / expired / rejected), with the clinic phone number and a call button. A "still waiting" note shows the number of requests on the phone.
+- Requests are kept on the phone for 3 days. After that they are marked expired, personal data is removed, and the patient is asked to call.
+- Server: /appointment-sync (JSON, POST only, 8 KB limit). Same validation as the normal form (lead_create), honeypot, and a client id so a resent request creates one lead only. Requests older than 3 days or dated in the future are refused (410).
+- Busy network (the existing 5-per-10-minutes limit per IP) returns 429: the phone keeps the request and tries again later. It is not treated as rejected.
+- Validation errors return 422: the patient sees the "call us" message and the request stays on the phone for review.
+- Service worker v43: appointment page cached (opens offline after one online visit), outbox shared module, background sync tag "jebu-appointments".
+- Each offline booking is logged in the lead timeline as "offline_sync" with the time it was saved on the phone.
+- Tests: t32 (22 checks) passes; full suite passes with zero failures. Browser test (Playwright, Chromium): gemini_tests/e2e/offline_appt.js covers online submit, offline open and submit, sync on reconnect, expiry, and server rejection. All checks pass.
+- Limits: works offline only on a device that has opened the appointment page online at least once. Data stays on that browser only. iPhone Safari has no Background Sync, so the request is sent on the next page open. English messages are shown on /en/ pages.
+- LIVE-PENDING: test on a real Android phone (Chrome) and an iPhone (Safari) with airplane mode; check the admin lead timeline shows "offline_sync".
+
+## v143 — Follow-up items (2026-11-29)
+- Menu, footer and sitemap now list the EDD and BMI calculators (আরও menu, footer যোগাযোগ, sitemap.php).
+- Calculators have English text on English pages (the same URL with the English language setting). Bangla is unchanged.
+- Saved card library: "এই ডিজাইন সংরক্ষণ করুন" on the card designer, list at সংরক্ষিত কার্ড (open, edit, download, delete). Test t33.
+- Weekly site check: app/cron/site_check.php (command line only, refuses web access, lock file against overlap). Results are stored as a summary (totals and problem pages only, last 60 runs). Admin page shows the history, details and a CSV download. Set the cron command shown on the page in the hosting panel. Test t34.
+- Admin leads: "অফলাইন" badge for bookings that came from an offline phone, filter "শুধু অফলাইনে জমা", and the total. Test t35.
+- Dynamic QR: daily scan totals (no IP, no device data) in table qr_dynamic_daily; admin shows a 14-day bar chart for each code. Deleting a code also deletes its daily totals.
+- Full suite (t1–t35): all pass; lint clean.
+- LIVE-PENDING: set the weekly cron in the hosting panel and run it once; check the calculator menu on mobile; check the admin badge after a real offline booking.
+
+## v144 — Site check alerts (2026-11-29)
+- Weekly site check: if any page has a critical problem, the cron sends a Telegram alert (existing bot settings) and an alert in the admin system monitor (সিস্টেম মনিটর). Email goes to the notification address when MAIL_FROM is set.
+- If the weekly run itself fails, an error alert is sent.
+- Admin site-check page shows a red banner when the latest run has critical problems. Test t36.
+- LIVE-PENDING: check Telegram and email reach you after a run with a critical problem (set MAIL_FROM in config.php on the server; Telegram token/chat id in settings).
+
+## v145 — Production release (2026-11-29)
+- Full test suite (t1–t36): 37 result groups, 0 failures. All PHP files pass lint. No debug output, no TODO markers, no test data left in the database.
+- Packaging excludes app/config.php, .env, secure/, storage caches, qa and .bak files.
+- Server steps before going live:
+  1. Upload the package. Keep the server's config.php and .env (do not overwrite).
+  2. Set MAIL_FROM in config.php if the email alert is wanted.
+  3. Add the weekly cron job (see the site-check admin page). Run it once and check the history.
+  4. Open /appointment on a phone and test airplane mode (see the phone checklist in chat).
+  5. Check the Apache rules: /q/TOKEN redirects, /en/ pages, and that app/ and cron/ return 403 from the web.
+- Known limits: iPhone Safari has no background sync (requests send on the next visit); the offline form needs one online visit first; rsvg-convert must exist on the host for PNG/PDF cards.

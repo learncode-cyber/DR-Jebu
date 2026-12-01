@@ -137,9 +137,18 @@ function admin_nav_sections(): array {
             ['label' => 'লিডস / সিরিয়াল', 'icon' => 'fa-calendar-check', 'href' => 'leads', 'show' => can('leads.view'), 'subs' => []],
         ]],
         ['label' => 'কনটেন্ট', 'items' => $content],
+        ['label' => 'টুলস', 'items' => [
+            ['label' => 'QR স্টুডিও', 'icon' => 'fa-qrcode', 'href' => 'tools-qr', 'show' => can('content'), 'subs' => []],
+            ['label' => 'সংরক্ষিত QR', 'icon' => 'fa-bookmark', 'href' => 'tools-qr-library', 'show' => can('content'), 'subs' => []],
+            ['label' => 'ডায়নামিক QR', 'icon' => 'fa-link', 'href' => 'tools-qr-dynamic', 'show' => can('content'), 'subs' => []],
+            ['label' => 'কার্ড ও পোস্টার', 'icon' => 'fa-id-card', 'href' => 'tools-card', 'show' => can('content'), 'subs' => []],
+            ['label' => 'সংরক্ষিত কার্ড', 'icon' => 'fa-bookmark', 'href' => 'tools-card-library', 'show' => can('content'), 'subs' => []],
+            ['label' => 'ডাক্তারের QR', 'icon' => 'fa-user-doctor', 'href' => 'tools-doctor', 'show' => can('content'), 'subs' => []],
+        ]],
         ['label' => 'সিস্টেম ও এসইও', 'items' => [
             ['label' => 'মিডিয়া লাইব্রেরি', 'icon' => 'fa-photo-film', 'href' => 'media', 'show' => can('content'), 'subs' => []],
             ['label' => 'কনটেন্ট SEO চেকার', 'icon' => 'fa-spell-check', 'href' => 'seo-content', 'show' => can('content'), 'subs' => []],
+            ['label' => 'সাইট চেক (লাইভ)', 'icon' => 'fa-globe', 'href' => 'tools-site-check', 'show' => can('content'), 'subs' => []],
             ['label' => 'কিওয়ার্ড পরিকল্পনা', 'icon' => 'fa-magnifying-glass', 'href' => 'seo-keywords', 'show' => can('content'), 'subs' => []],
             ['label' => 'সিস্টেম মনিটর', 'icon' => 'fa-heart-pulse', 'href' => 'system', 'show' => can('settings'), 'subs' => []],
             ['label' => 'Gemini এআই', 'icon' => 'fa-microchip', 'href' => 'gemini', 'show' => can('settings'), 'subs' => []],

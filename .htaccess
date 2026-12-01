@@ -96,6 +96,9 @@ ErrorDocument 503 /error.php?code=503
   RewriteRule ^procedures/([a-z0-9-]+)/?$      procedure-detail.php?slug=$1 [L,QSA]
   RewriteRule ^page/([a-z0-9-]+)/?$           page.php?slug=$1 [L,QSA]
 
+  # 4b) Dynamic QR short links: /q/TOKEN -> q.php (scan counted, then redirected)
+  RewriteRule ^q/([A-Za-z0-9]{8,16})/?$       q.php?t=$1 [L,QSA]
+
   # 5) Extension-less pages: /about -> about.php, /jebu-cp-3hr3f/leads -> .../leads.php
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME} !-f

@@ -255,6 +255,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--plum);bo
 .f-name{color:#fff;font-size:1.4rem;margin-bottom:.3em}
 .f-sub{font-size:.92rem;margin:0 0 .4rem}
 .f-social a{margin-right:.9rem}
+.f-social a{display:inline-flex;align-items:center;gap:.4em}
+.f-ico{flex:none}
+.f-mark{display:block;width:56px;height:56px;border-radius:50%;object-fit:cover;margin-bottom:.7em;border:2px solid rgba(255,255,255,.35)}
 .footer-base{margin-top:2.5rem;padding-top:1.2rem;border-top:1px solid rgba(255,255,255,.14);font-size:.88rem}
 .disclaimer{margin:0 0 .5rem;text-align:center}.legal{margin:0 0 .4rem;text-align:center}
 .footer-base{padding-bottom:1.6rem}
@@ -661,3 +664,12 @@ picture{display:contents}
 .sticky-actions a.sa-appt span,.sticky-actions a.sa-wa span,.sticky-actions button.sa-ai span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sticky-actions a.sa-appt svg,.sticky-actions a.sa-wa svg,.sticky-actions button.sa-ai svg{width:54px;height:54px;padding:14px;background:none;flex:none}
 @media (max-width: 620px) { .sticky-actions{right:10px;bottom:12px} }
+
+/* Health calculators (v139): new components, added at the end so existing rules are unchanged */
+.calc-form{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:18px 0}
+.calc-form label{flex:1 1 220px;margin:0}
+.calc-result{background:#fff;border:1.5px solid rgba(128,27,75,.18);border-radius:18px;padding:16px 20px;margin-top:8px}
+.calc-result p{margin:.35rem 0}
+.calc-error{color:#b91c1c;font-weight:600;margin-top:12px}
+.calc-note{margin-top:24px;border-left:3px solid var(--plum,#801b4b);padding:8px 14px}
+.calc-note p{margin:.3rem 0;font-size:.95rem}
